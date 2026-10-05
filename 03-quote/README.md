@@ -3,6 +3,9 @@
 Editable quote over an image, GIF, or video background, with upload or URL, fit, blur, font, alignment, and overlay controls.
 
 Background options in Settings:
+- Bundled GIFs switch automatically: Reading Porch from 6:00 AM to 6:00 PM, then Rainy Corner through the evening and night. Times follow the device's local clock and can be changed in Timed backgrounds.
+- The first load of this update installs these two timed backgrounds while keeping the saved quote and appearance. Later edits to the schedule are preserved. Use Restore porch and rainy corner to restore the two defaults.
+- The bundled GIFs are served as files with the widget, so their sizes (about 22 MB and 7.5 MB) do not count toward the 3 MB browser-upload limit.
 - Paste an HTTPS or HTTP URL to an image, GIF, or video (MP4, WebM). Use this for anything large. The host must allow embedding the file.
 - Or upload a PNG, JPEG, WebP, GIF, AVIF, MP4, or WebM file up to 3 MB. Uploads are saved in browser storage, so keep them small.
 - Background type is detected from the file; set it by hand if a URL has no file extension.

@@ -7,11 +7,15 @@ const DATA_URL = /^data:(image\/(?:png|jpeg|webp|gif|avif)|video\/(?:mp4|webm));
 const VIDEO_EXT = /\.(mp4|webm|m4v|mov|ogv)(?:$|[?#])/i;
 const FITS = ['cover', 'contain', 'fill'];
 const OPEN_QUOTE = String.fromCharCode(0x201c);
+const bundledSchedule = [
+  { id: 'reading-porch', start: '06:00', image: new URL('./assets/reading-porch.gif', import.meta.url).href, mediaType: 'image', imageData: '' },
+  { id: 'rainy-corner', start: '18:00', image: new URL('./assets/rainy-corner.gif', import.meta.url).href, mediaType: 'image', imageData: '' },
+];
 let activeSlot = null;
 
 const mediaKind = (src, choice) => choice === 'image' || choice === 'video' ? choice : src.startsWith('data:video/') || VIDEO_EXT.test(src) ? 'video' : 'image';
 
-const app = boot({ id: 'quote', title: 'A little perspective', symbol: '❞', defaults: { quote: "Don't just exist. Live.", author: '', image: '', imageData: '', mediaType: 'auto', fit: 'cover', blur: 0, bgColor: '', overlay: 55, size: 36, alignment: 'left', italic: true, quoteFont: 'serif', schedule: [] }, configure(root, cfg) {
+const app = boot({ id: 'quote', title: 'A little perspective', symbol: '❞', defaults: { quote: "Don't just exist. Live.", author: '', image: '', imageData: '', mediaType: 'auto', fit: 'cover', blur: 0, bgColor: '', overlay: 55, size: 36, alignment: 'left', italic: true, quoteFont: 'serif', schedule: [], backgroundPresetVersion: 0 }, configure(root, cfg) {
   const get = fields(root, cfg, [
     ['quote', 'Quote', 'textarea', { required: true, maxlength: 800 }],
     ['author', 'Attribution (optional)'],
@@ -37,6 +41,7 @@ const app = boot({ id: 'quote', title: 'A little perspective', symbol: '❞', de
   const clear = field('Use URL / bundled image instead of uploaded file', false, 'checkbox'); root.append(file, clear);
   const section = el('div', undefined, 'schedule-settings');
   section.append(el('h3', 'Timed backgrounds'), el('p', 'Add a start time and a GIF, image, or video URL. Uploads up to 3 MB also work when browser storage permits. Times use this device\'s local clock.', 'muted'));
+  section.append(el('p', 'Reading porch starts at 6:00 AM; rainy corner starts at 6:00 PM and continues overnight. Change the start times below to suit your day.', 'muted'));
   const list = el('div', undefined, 'schedule-list'); section.append(list);
   const slots = [];
   const addSlot = value => {
@@ -60,6 +65,7 @@ const app = boot({ id: 'quote', title: 'A little perspective', symbol: '❞', de
   };
   for (const item of Array.isArray(cfg.schedule) ? cfg.schedule.slice(0, 12) : []) if (item && typeof item === 'object') addSlot(item);
   section.append(button('Add timed background', () => addSlot({ start: '18:00' }))); root.append(section);
+  section.append(button('Restore porch and rainy corner', () => { list.replaceChildren(); slots.length = 0; for (const item of bundledSchedule) addSlot(item); }));
   return () => ({ ...get(), imageData: clear.value() ? '' : imageData, schedule: slots.map(slot => slot.value()) });
 }, render({ root, config: c }) {
   root.replaceChildren(); const visual = el('div', undefined, 'quote-visual'); visual.style.textAlign = ['left', 'right', 'center'].includes(c.alignment) ? c.alignment : 'left';
@@ -78,6 +84,9 @@ const app = boot({ id: 'quote', title: 'A little perspective', symbol: '❞', de
   const shade = el('div', undefined, 'quote-shade'); shade.style.background = `rgba(0,0,0,${clamp(c.overlay, 0, 95) / 100})`; const words = el('div', undefined, 'quote-words');
   const q = el('blockquote', c.quote || "Don't just exist. Live."); q.style.fontSize = clamp(c.size, 22, 72) + 'px'; q.style.fontFamily = c.quoteFont === 'system' ? 'system-ui, sans-serif' : c.quoteFont === 'mono' ? 'ui-monospace, monospace' : 'Georgia, serif'; q.style.fontStyle = c.italic ? 'italic' : 'normal'; words.append(el('span', OPEN_QUOTE, 'quote-glyph'), q); if (c.author) words.append(el('p', c.author, 'quote-author')); visual.append(media, shade, words); root.append(visual);
 } });
+
+// Apply the requested backgrounds once without changing saved quote or appearance settings.
+if (app.config.backgroundPresetVersion < 1) app.setConfig({ schedule: bundledSchedule, backgroundPresetVersion: 1 });
 
 const refreshSchedule = () => {
   const next = activeBackground(app.config.schedule)?.id ?? null;
